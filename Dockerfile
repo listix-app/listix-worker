@@ -36,7 +36,7 @@ WORKDIR /app
 RUN npm install -g pnpm@12.6.0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml* ./
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts && pnpm store prune
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts && pnpm rebuild @prisma/engines prisma && pnpm store prune
 
 COPY --chown=node:node --from=build /app/dist ./dist
 COPY --chown=node:node --from=build /app/prisma ./prisma

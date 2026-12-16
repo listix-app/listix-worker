@@ -210,6 +210,28 @@ Run the entire stack (PostgreSQL + Migrations + API worker):
 docker compose up --build
 ```
 
+### Railway Deployment
+
+Deployment configuration is defined in `railway.json`:
+
+- **Builder**: `DOCKERFILE` (`Dockerfile`, final `runtime` stage)
+- **Pre-Deploy Command**: `./node_modules/.bin/prisma migrate deploy` (runs Prisma migrations against PostgreSQL before traffic switches; no-op when no pending migrations exist, aborts deploy on failure)
+- **Healthcheck**: `GET /health` (timeout: `60s`)
+
+Required Railway service variables:
+
+| Variable            | Value                                                              |
+| :------------------ | :----------------------------------------------------------------- |
+| `NODE_ENV`          | `production`                                                       |
+| `DATABASE_URL`      | `${{Postgres.DATABASE_URL}}`                                       |
+| `JWT_ACCESS_SECRET` | Random secret (>= 32 chars, e.g. `openssl rand -base64 48`)        |
+| `PUBLIC_BASE_URL`   | `https://${{RAILWAY_PUBLIC_DOMAIN}}` (or custom `https://` domain) |
+| `CORS_ORIGINS`      | `*` (or comma-separated origins)                                   |
+| `ALLOWED_APP_IDS`   | `listix-app,listix-mobile,listix-web`                              |
+| `APP_SCHEME`        | `listix`                                                           |
+
+> Keep the Railway service at **1 replica** while Socket.IO uses the default in-memory adapter. Do not hardcode `PORT` (Railway injects it automatically).
+
 ---
 
 ## Code Quality & Standards

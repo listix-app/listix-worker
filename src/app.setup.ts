@@ -16,6 +16,12 @@ export function configureApp(app: INestApplication): void {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   const corsOrigins = config.get('CORS_ORIGINS', { infer: true });
 
+  const httpAdapter = app.getHttpAdapter();
+  const instance = httpAdapter.getInstance() as {
+    set?: (key: string, value: unknown) => void;
+  };
+  instance.set?.('trust proxy', 1);
+
   app.use(
     helmet({
       contentSecurityPolicy: {
