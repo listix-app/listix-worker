@@ -27,7 +27,7 @@ WORKDIR /app
 CMD ["pnpm", "run", "db:deploy"]
 
 # -------------------------------------------------------------------
-# Stage 4: Minimal Production Runtime
+# Stage 4: Minimal Production Runtime.
 # -------------------------------------------------------------------
 FROM node:24-alpine AS runtime
 ENV NODE_ENV=production
