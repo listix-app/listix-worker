@@ -1,0 +1,155 @@
+@baseUrl = http://localhost:3000
+
+### 1. Service Root
+GET {{baseUrl}}/
+
+### 2. Health Check (Database & Liveness)
+GET {{baseUrl}}/health
+
+### 3. Auth - Create Anonymous Owner Session
+# @name ownerAuth
+POST {{baseUrl}}/api/v1/auth/anonymous
+
+###
+@accessToken = {{ownerAuth.response.body.accessToken}}
+@refreshToken = {{ownerAuth.response.body.refreshToken}}
+@userId = {{ownerAuth.response.body.userId}}
+
+### 4. Auth - Create Anonymous Collaborator Session
+# @name collaboratorAuth
+POST {{baseUrl}}/api/v1/auth/anonymous
+
+###
+@collaboratorAccessToken = {{collaboratorAuth.response.body.accessToken}}
+@collaboratorUserId = {{collaboratorAuth.response.body.userId}}
+
+### 5. Auth - Get Current User Profile
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{accessToken}}
+
+### 6. Auth - Refresh Session Tokens
+# @name refreshedAuth
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 7. Lists - Create List (LWW Sync)
+@listId = {{$guid}}
+PUT {{baseUrl}}/api/v1/lists/{{listId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Weekly Groceries",
+  "isStarred": false,
+  "position": 0,
+  "updatedAt": "{{$datetime iso8601}}"
+}
+
+### 8. Lists - Get All My Lists
+GET {{baseUrl}}/api/v1/lists
+Authorization: Bearer {{accessToken}}
+
+### 9. Lists - Get Full Snapshot
+GET {{baseUrl}}/api/v1/lists/{{listId}}
+Authorization: Bearer {{accessToken}}
+
+### 10. Lists - Update List (LWW Sync)
+PUT {{baseUrl}}/api/v1/lists/{{listId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Weekly Groceries (Starred)",
+  "isStarred": true,
+  "position": 0,
+  "updatedAt": "{{$datetime iso8601}}"
+}
+
+### 11. Items - Create Item
+@itemId = {{$guid}}
+PUT {{baseUrl}}/api/v1/lists/{{listId}}/items/{{itemId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Oat milk",
+  "isCompleted": false,
+  "position": 0,
+  "updatedAt": "{{$datetime iso8601}}"
+}
+
+### 12. Items - Toggle Item Completed
+PUT {{baseUrl}}/api/v1/lists/{{listId}}/items/{{itemId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Oat milk",
+  "isCompleted": true,
+  "position": 0,
+  "updatedAt": "{{$datetime iso8601}}"
+}
+
+### 13. Invites - Create / Rotate Active Invite
+# @name createInvite
+POST {{baseUrl}}/api/v1/lists/{{listId}}/invites
+Authorization: Bearer {{accessToken}}
+
+###
+@inviteCode = {{createInvite.response.body.inviteCode}}
+
+### 14. Invites - Validate Invite Credential (Public)
+GET {{baseUrl}}/api/v1/invites/{{inviteCode}}
+
+### 15. Public Web - Invite Landing Page (JSON)
+GET {{baseUrl}}/join/{{inviteCode}}?format=json
+
+### 16. Public Web - Invite Landing Page (HTML)
+GET {{baseUrl}}/join/{{inviteCode}}
+Accept: text/html
+
+### 17. Invites - Join List as Collaborator
+POST {{baseUrl}}/api/v1/invites/join
+Authorization: Bearer {{collaboratorAccessToken}}
+Content-Type: application/json
+
+{
+  "credential": "{{inviteCode}}"
+}
+
+### 18. Members - List Members
+GET {{baseUrl}}/api/v1/lists/{{listId}}/members
+Authorization: Bearer {{accessToken}}
+
+### 19. Members - Promote Collaborator to Admin (Owner Only)
+PATCH {{baseUrl}}/api/v1/lists/{{listId}}/members/{{collaboratorUserId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+
+### 20. Members - Remove Collaborator (Owner/Admin)
+DELETE {{baseUrl}}/api/v1/lists/{{listId}}/members/{{collaboratorUserId}}
+Authorization: Bearer {{accessToken}}
+
+### 21. Members - Leave List as Collaborator (Alternative to #20)
+DELETE {{baseUrl}}/api/v1/lists/{{listId}}/members/me
+Authorization: Bearer {{collaboratorAccessToken}}
+
+### 22. Invites - Revoke Active Invite
+DELETE {{baseUrl}}/api/v1/lists/{{listId}}/invites/active
+Authorization: Bearer {{accessToken}}
+
+### 23. Items - Soft Delete Item
+DELETE {{baseUrl}}/api/v1/lists/{{listId}}/items/{{itemId}}?deletedAt={{$datetime iso8601}}
+Authorization: Bearer {{accessToken}}
+
+### 24. Lists - Soft Delete List
+DELETE {{baseUrl}}/api/v1/lists/{{listId}}
+Authorization: Bearer {{accessToken}}
