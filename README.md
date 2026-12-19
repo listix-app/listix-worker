@@ -23,7 +23,7 @@ infrastructure (prisma repositories, crypto/hash adapters, system clocks)
 1. **Anonymous Identity Management**: Secure device authentication using JWT access tokens (15-min TTL) and cryptographically hashed, rotatable refresh tokens (90-day TTL).
 2. **Deterministic State Synchronization**: Last-Write-Wins (LWW) conflict resolution for shopping lists and items based on monotonic client timestamps (`updatedAt`). Supports soft deletion and item resurrection.
 3. **Collaboration & Sharing Lifecycle**:
-   - Short, human-friendly Crockford Base32 invite codes (`inviteCode`, 6 chars) and long URL tokens (`token`).
+   - Short, human-friendly Crockford Base32 invite codes (`inviteCode`, 8 chars) and long URL tokens (`token`).
    - Strict 5-member limit per list (`MAX_LIST_MEMBERS = 5`).
    - Transactional PostgreSQL advisory locks (`pg_advisory_xact_lock`) ensuring serialized, race-free member joining.
 4. **Realtime Broadcasts**: Live WebSocket room updates (`list.changed`) over `/realtime` via Socket.IO, with automatic client eviction when access is revoked.
@@ -82,6 +82,7 @@ cp .env.example .env
 | `CORS_ORIGINS`           | Allowed CORS origins (comma-separated, or `*`)         | `*`                                                                  |
 | `PUBLIC_BASE_URL`        | Public API base URL used for shareable invite links    | `http://localhost:3000`                                              |
 | `INVITE_TTL_DAYS`        | Invite lifespan in days                                | `7`                                                                  |
+| `ALLOWED_APP_IDS`        | Comma-separated allowed client app identifiers         | `listix-app`                                                         |
 | `APP_SCHEME`             | Custom URI deep-link scheme                            | `listix`                                                             |
 | `THROTTLE_TTL_MS`        | Rate limiting sliding window in ms                     | `60000` (1 min)                                                      |
 | `THROTTLE_LIMIT`         | Max requests per IP in rate window                     | `30`                                                                 |
@@ -170,9 +171,9 @@ Interactive OpenAPI documentation is generated from the controllers and DTOs wit
 
 ---
 
-## Testing
+## Testing & API Collections
 
-The project includes an extensive test suite verifying pure domain logic, membership invariants, rate limiting, and real PostgreSQL concurrent joins:
+The project includes an extensive test suite verifying pure domain logic, membership invariants, rate limiting, and real PostgreSQL concurrent joins, as well as a live E2E smoke script and ready-to-use API collections:
 
 ```bash
 # Run unit tests
@@ -183,7 +184,13 @@ pnpm run test:e2e
 
 # Run test coverage
 pnpm run test:cov
+
+# Run live REST + Socket.IO E2E smoke test against a running server
+pnpm run test:smoke
+pnpm run test:smoke -- --url https://your-service.up.railway.app
 ```
+
+For manual API exploration and smoke test options, see [collections/README.md](./collections/README.md) (includes a Postman v2.1 collection, local/production environments, and a VS Code / JetBrains `.http` file).
 
 ---
 
@@ -204,7 +211,7 @@ docker build --target runtime -t listix-worker:latest .
 
 ### Full Stack with Docker Compose
 
-Run the entire stack (PostgreSQL + Migrations + API worker):
+Run the entire stack (PostgreSQL with `pg_stat_statements` enabled + Migrations + API worker):
 
 ```bash
 docker compose up --build
@@ -236,7 +243,7 @@ Required Railway service variables:
 
 ## Code Quality & Standards
 
-- **Linting**: Fast linting with `oxlint src/ test/` via `pnpm run lint`.
+- **Linting**: Fast linting with `oxlint src/ test/ scripts/` via `pnpm run lint`.
 - **Pre-commit**: Husky git hooks with `lint-staged` running `oxlint --fix` and `prettier --write`.
 - **Commits**: Conventional Commits standard enforced via `commitlint`.
 

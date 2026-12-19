@@ -182,7 +182,7 @@ flowchart LR
 ```text
 src/
 ├── app.module.ts              # Root composition root
-├── app.setup.ts               # Global pipes, filters, security headers
+├── app.setup.ts               # Global pipes, filters, trust proxy, security headers, Swagger setup
 ├── main.ts                    # Application entry point
 ├── config/
 │   └── env.schema.ts          # Zod schema validation for environment variables
@@ -208,11 +208,13 @@ src/
     │   ├── infrastructure/    # PrismaInviteRepository
     │   └── presentation/      # InvitesController, ListInvitesController
     ├── realtime/              # WebSockets (Socket.IO)
-    │   └── presentation/      # ListsGateway (list:subscribe, list.changed)
+    │   ├── application/       # RealtimeEventListener (bridges domain events to Socket.IO)
+    │   └── presentation/      # RealtimeGateway (list:subscribe, list.changed)
     ├── public-web/            # Web landing and deep link fallback
     │   └── presentation/      # InviteLandingController, InviteLandingPage
     └── health/                # Terminus liveness and DB probe
-        └── health.controller.ts
+        ├── health.controller.ts
+        └── database-health.indicator.ts
 ```
 
 ---

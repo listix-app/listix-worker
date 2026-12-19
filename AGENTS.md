@@ -98,9 +98,13 @@ When undertaking tasks related to domain modeling, layer boundaries, or NestJS i
 | **Install Dependencies**   | `pnpm install`                                              |
 | **Generate Prisma Client** | `pnpm run db:generate`                                      |
 | **Run Prisma Migrations**  | `pnpm run db:migrate`                                       |
+| **Deploy Migrations**      | `pnpm run db:deploy`                                        |
 | **Build Project**          | `pnpm run build`                                            |
 | **Run Linting**            | `pnpm run lint`                                             |
-| **Run Tests**              | `pnpm test`                                                 |
+| **Format Code**            | `pnpm run format`                                           |
+| **Run Unit Tests**         | `pnpm test`                                                 |
+| **Run E2E Tests**          | `pnpm run test:e2e`                                         |
+| **Run Live Smoke Test**    | `pnpm run test:smoke`                                       |
 | **Start Development**      | `pnpm run start:dev`                                        |
 | **API Docs (Swagger UI)**  | `http://localhost:3000/api/docs` (JSON at `/api/docs-json`) |
 
